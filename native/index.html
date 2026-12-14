@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Stella · Pi voice</title>
+  <style>
+    body {
+      background: #080f1b;
+      color: #e9effb;
+      font: 17px system-ui;
+      max-width: 850px;
+      margin: 5vh auto;
+      padding: 24px;
+    }
+    section {
+      background: #132137;
+      padding: 22px;
+      border-radius: 18px;
+      margin: 20px 0;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #203551;
+      border: 1px solid #537298;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 5px;
+    }
+    button {
+      cursor: pointer;
+    }
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    small,
+    p {
+      line-height: 1.6;
+    }
+    a {
+      color: #b6d8ff;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #notice {
+      white-space: pre-wrap;
+    }
+  </style>
+  <h1>Stella · Pi voice</h1>
+  <p>
+    Conversation and audio run on the Pi. This page is a remote control; its microphone stays off.
+  </p>
+  <section>
+    <h2>Conversation</h2>
+    <p id="status" role="status">Checking Stella…</p>
+    <p id="hardware"></p>
+    <button id="start">Start microphone conversation</button
+    ><button id="end">End conversation</button><button id="stop">Stop pending tasks</button>
+    <p>
+      <label><input id="wake" type="checkbox" />Listen locally for “Stella”</label>
+    </p>
+    <small
+      >Wake listening waits for a compatible microphone. Audio goes to Gemini only during an active
+      conversation. Half-duplex capture suppresses speaker feedback; interruptions need hardware
+      tuning.</small
+    >
+  </section>
+  <section>
+    <h2>Talk through the Pi speakers</h2>
+    <textarea
+      id="text"
+      rows="3"
+      placeholder="Type a question or command. Stella’s spoken reply will play on the Pi."
+    ></textarea
+    ><button id="send">Send and speak on Pi</button>
+    <p id="notice" role="status"></p>
+  </section>
+  <p><a href="http://localhost:8765/">Command Center dashboard</a></p>
+  <script>
+    const el = (id) => document.getElementById(id);
+    async function action(route, body = {}) {
+      try {
+        const r = await fetch(route, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          }),
+          d = await r.json();
+        if (!r.ok) throw Error(d.error);
+        el('notice').textContent = 'Request accepted.';
+      } catch (e) {
+        el('notice').textContent = e.message;
+      }
+      load();
+    }
+    async function load() {
+      try {
+        const s = await fetch('/status').then((r) => r.json());
+        el('status').textContent = s.state.message;
+        el('hardware').textContent =
+          'Speaker: ' +
+          (s.hardware.speaker?.description || 'not available') +
+          ' · Microphone: ' +
+          (s.hardware.microphone?.description || 'waiting for microphone');
+        el('start').disabled =
+          s.starting || s.state.active || !s.hardware.microphone || !s.hardware.speaker;
+        el('end').disabled = !s.state.active;
+        el('send').disabled = s.starting || !s.hardware.speaker;
+        el('wake').checked = s.config.wakeEnabled;
+        if (s.lastMemory?.saved === false)
+          el('notice').textContent = s.lastMemory.reason || 'Conversation save was not confirmed.';
+      } catch {
+        el('status').textContent = 'Pi voice service is reconnecting…';
+      }
+    }
+    el('start').onclick = () => action('/start');
+    el('end').onclick = () => action('/end');
+    el('stop').onclick = () => action('/stop');
+    el('send').onclick = () => action('/reply', { text: el('text').value });
+    el('wake').onchange = () => action('/config', { wakeEnabled: el('wake').checked });
+    load();
+    setInterval(load, 2500);
+  </script>
+</html>

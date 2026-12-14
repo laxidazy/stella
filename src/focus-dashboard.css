@@ -1,0 +1,1120 @@
+/* Stella Focus. Existing controls and the particle renderer are retained. */
+body.stella-focus {
+  --focus-text: #edf3fc;
+  --focus-muted: #a6b8d2;
+  --focus-border: #2b405c;
+  --focus-blue: #b3cefa;
+  --focus-panel: #101a2b;
+  color: var(--focus-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.stella-focus .focus-main {
+  max-width: 1140px;
+  padding: 32px 40px 30px;
+}
+.stella-focus button {
+  transition:
+    transform 130ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 130ms ease;
+  color: var(--focus-text);
+  touch-action: manipulation;
+  min-height: 38px;
+  font-size: 12px;
+  border-color: var(--focus-border);
+  background: #17263c;
+}
+.stella-focus button:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: none;
+}
+.stella-focus button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.stella-focus button:focus-visible,
+.stella-focus input:focus-visible,
+.stella-focus summary:focus-visible,
+.stella-focus select:focus-visible {
+  outline: 2px solid #a4c8ff;
+  outline-offset: 4px;
+}
+.stella-focus [hidden] {
+  display: none !important;
+}
+.stella-focus .focus-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+}
+.stella-focus button .focus-icon {
+  margin-right: 7px;
+}
+.stella-focus .focus-icon-button .focus-icon {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+.stella-focus .focus-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  padding: 0 !important;
+  margin: -1px !important;
+  border: 0 !important;
+}
+.stella-focus main > header {
+  margin: 0 0 12px;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.stella-focus .focus-brand {
+  position: relative;
+  min-height: 42px;
+  padding-left: 51px;
+}
+.stella-focus .focus-brand h1 {
+  font-size: 27px;
+  letter-spacing: -1.3px;
+  line-height: 1;
+  margin: 0 0 5px;
+  font-weight: 620;
+}
+.stella-focus .focus-brand p {
+  font-size: 11px;
+  color: var(--focus-muted);
+  margin: 0;
+}
+.stella-focus .focus-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 37px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--focus-blue);
+  color: #12233e;
+  font:
+    italic 33px/1 Georgia,
+    serif;
+  padding-bottom: 4px;
+}
+.stella-focus .focus-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stella-focus .focus-header-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  font-size: 11px;
+}
+.stella-focus .focus-host-badge {
+  font-size: 11px;
+  color: #bed2ef;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-right: 5px;
+}
+.stella-focus .focus-host-badge:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: #9db0cc;
+}
+.stella-focus .focus-host-badge[data-connected='true']:before {
+  background: #94d7b7;
+}
+.stella-focus .focus-host-badge[data-connected='false']:before {
+  background: #e5b983;
+}
+.stella-focus #stella-live-trial {
+  max-width: 760px;
+  margin: 48px auto 0;
+  padding: 0 !important;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  backdrop-filter: none;
+}
+.stella-focus .focus-hero {
+  max-width: 690px;
+  margin: auto;
+}
+.stella-focus .focus-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #bfd3f2;
+  margin: 0 0 21px;
+}
+.stella-focus .focus-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: #94d7b7;
+}
+.stella-focus #stella-live-trial[data-focus-state='attention'] .focus-status-dot {
+  background: #e5b983;
+}
+.stella-focus #stella-live-trial[data-focus-state='working'] .focus-status-dot,
+.stella-focus #stella-live-trial[data-focus-state='thinking'] .focus-status-dot {
+  background: #a8caff;
+}
+.stella-focus #stella-live-trial .focus-question {
+  font-size: clamp(44px, 6vw, 66px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  margin: 0 0 21px;
+}
+.stella-focus .focus-name {
+  color: var(--focus-blue);
+}
+.stella-focus #stella-live-trial .focus-description {
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 39ch;
+  margin: 0 auto 27px;
+  color: #b9cae2;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.stella-focus .focus-live-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stella-focus .focus-live-actions button {
+  font-size: 12px;
+  padding: 10px 17px;
+  border-radius: 30px;
+}
+.stella-focus .focus-live-actions .focus-live-start,
+.stella-focus .focus-live-actions .focus-live-end {
+  color: #14223c;
+  background: var(--focus-blue);
+  border-color: var(--focus-blue);
+  font-weight: 650;
+  min-height: 45px;
+  padding: 12px 24px;
+}
+.stella-focus #stella-live-trial > .focus-live-status {
+  font-size: 11px;
+  line-height: 1.6;
+  min-height: 18px;
+  margin: 10px auto 7px;
+  max-width: 58ch;
+  color: #b0c2dc;
+}
+.stella-focus .focus-recent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  color: #bad0f0;
+  padding: 3px 6px;
+  min-height: 28px;
+  font-size: 11px;
+}
+.stella-focus .focus-recent .focus-icon {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.stella-focus .focus-transcript,
+.stella-focus .focus-live-options {
+  max-width: 760px;
+  text-align: left;
+  margin: 17px auto 0;
+  font-size: 12px;
+}
+.stella-focus .focus-transcript:not([open]),
+.stella-focus .focus-live-options:not([open]) {
+  text-align: center;
+}
+.stella-focus .focus-transcript:not([open]):has(.stella-log:empty) {
+  display: none;
+}
+.stella-focus .focus-transcript > summary,
+.stella-focus .focus-live-options > summary {
+  font-size: 11px;
+  color: #b8cce8;
+  min-height: 28px;
+  line-height: 28px;
+}
+.stella-focus .focus-transcript[open],
+.stella-focus .focus-live-options[open] {
+  padding: 18px 22px;
+  border: 1px solid var(--focus-border);
+  border-radius: 18px;
+  background: #0e192a;
+}
+.stella-focus .focus-transcript[open] > summary,
+.stella-focus .focus-live-options[open] > summary {
+  margin-bottom: 14px;
+}
+.stella-focus .focus-live-options > details,
+.stella-focus .focus-live-options > p,
+.stella-focus .focus-live-options > small {
+  margin-top: 16px;
+}
+.stella-focus .focus-live-options p,
+.stella-focus .focus-live-options small {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.stella-focus .focus-transcript .stella-log {
+  max-height: 380px;
+  text-align: left;
+}
+.stella-focus #stella-activity {
+  font-size: 12px;
+  margin: 0 0 18px;
+  padding: 13px 16px;
+}
+.stella-focus #stella-activity p {
+  margin-top: 6px;
+}
+.stella-focus #stella-live-trial .stella-message p {
+  font-size: 14px;
+}
+.stella-focus #stella-live-trial .stella-message strong {
+  font-size: 11px;
+}
+.stella-focus #stella-talk-panel {
+  max-width: 650px;
+  margin: 32px auto 0 !important;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.stella-focus #stella-talk-panel > .heading {
+  display: block;
+  margin-bottom: 9px;
+}
+.stella-focus #stella-talk-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 0;
+}
+.stella-focus .focus-talk-heading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.stella-focus .focus-talk-heading small {
+  font-size: 10px;
+  color: var(--focus-muted);
+}
+.stella-focus #voice-form.focus-composer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #101b2d;
+  border: 1px solid #3c536f;
+  border-radius: 14px;
+  padding: 8px 9px 8px 16px;
+  box-shadow: 0 7px 20px #00000018;
+}
+.stella-focus #voice-text {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 9px 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--focus-text);
+  box-shadow: none;
+}
+.stella-focus #voice-text::placeholder {
+  color: #a2b4ce;
+  opacity: 1;
+}
+.stella-focus #voice-form .focus-send {
+  min-width: 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 9px;
+  color: #14233e;
+  background: var(--focus-blue);
+  border: 0;
+  margin: 0;
+}
+.stella-focus #voice-form .focus-send .focus-icon {
+  width: 17px;
+  height: 17px;
+}
+.stella-focus #speak.focus-push-to-talk {
+  font-size: 0;
+  min-width: 35px;
+  width: 35px;
+  min-height: 36px;
+  height: 36px;
+  padding: 8px;
+  background: none;
+  border: 0;
+  flex: none;
+  margin: 0;
+}
+.stella-focus #speak.focus-push-to-talk:before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8'/%3E%3C/g%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.stella-focus #speak[aria-pressed='true']:before {
+  mask: none;
+  border-radius: 3px;
+  width: 14px;
+  height: 14px;
+  background: #d8e8ff;
+}
+.stella-focus #voice-state {
+  font-size: 11px;
+  color: #a6bbd9;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.stella-focus #voice-state:empty {
+  display: none;
+}
+.stella-focus #stella-talk-panel > #stella {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.stella-focus .focus-talk-options,
+.stella-focus .focus-talk-history {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.stella-focus .focus-talk-options > summary,
+.stella-focus .focus-talk-history > summary {
+  font-size: 11px;
+  color: #acc2e1;
+  min-height: 26px;
+  line-height: 26px;
+}
+.stella-focus .focus-talk-history:not([open]):has(.stella-log:empty) {
+  display: none;
+}
+.stella-focus .focus-talk-options[open],
+.stella-focus .focus-talk-history[open] {
+  padding: 17px 20px;
+  border: 1px solid var(--focus-border);
+  background: #0e192a;
+  border-radius: 15px;
+}
+.stella-focus .focus-talk-options .voice-target-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  margin: 15px 0;
+  font-size: 12px;
+}
+.stella-focus .focus-talk-options .voice-subcontrols {
+  display: block;
+}
+.stella-focus .focus-talk-options .voice-subcontrols details {
+  margin-top: 15px;
+}
+.stella-focus .focus-talk-history > .stella-log {
+  max-height: 360px;
+}
+.stella-focus .focus-talk-history > p:empty {
+  display: none;
+}
+.stella-focus .focus-talk-history > small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.stella-focus .focus-shortcuts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 19px auto 38px;
+}
+.stella-focus .focus-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 35px;
+  font-size: 11px;
+  border: 1px solid #344b6b;
+  border-radius: 30px;
+  background: #101c2f;
+}
+.stella-focus .focus-shortcut .focus-icon {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.stella-focus .focus-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  align-items: start;
+  margin: 0 0 24px;
+}
+.stella-focus #cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  align-items: start;
+}
+.stella-focus .focus-device {
+  background: var(--focus-panel);
+  border: 1px solid var(--focus-border);
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stella-focus .focus-device > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 85px;
+  padding: 17px 18px;
+  cursor: pointer;
+  min-width: 0;
+}
+.stella-focus .focus-device > summary::-webkit-details-marker {
+  display: none;
+}
+.stella-focus .focus-device > summary > .focus-icon:first-child {
+  color: #c1d4f0;
+  width: 20px;
+  height: 20px;
+}
+.stella-focus .focus-device > summary > .focus-icon:last-child {
+  color: #93abc9;
+  width: 13px;
+  height: 13px;
+  margin-left: 0;
+}
+.stella-focus .focus-device[open] > summary > .focus-icon:last-child {
+  transform: rotate(90deg);
+}
+.stella-focus .focus-device-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+.stella-focus .focus-device-identity strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.stella-focus .focus-device-source {
+  font-size: 10px;
+  color: #afc0d9;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.stella-focus .focus-device-status {
+  font-size: 10px;
+  color: #b9cce8;
+  white-space: normal;
+  text-align: right;
+  max-width: 88px;
+}
+.stella-focus .focus-device-status.online {
+  background: none;
+  color: #a6dac1;
+  padding: 0;
+}
+.stella-focus .focus-device > section.card,
+.stella-focus #xbox-panel {
+  padding: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  min-width: 0;
+}
+.stella-focus .focus-device > section > .heading {
+  display: none;
+}
+.stella-focus .focus-device[open] > section {
+  border-top: 1px solid var(--focus-border);
+}
+.stella-focus .focus-device .row {
+  gap: 7px;
+}
+.stella-focus .focus-device button {
+  padding: 8px 10px;
+  font-size: 11px;
+}
+.stella-focus .focus-device .dpad {
+  grid-template-columns: repeat(3, minmax(40px, 62px));
+  gap: 7px;
+  margin: 18px auto;
+}
+.stella-focus .focus-device .dpad button {
+  min-height: 44px;
+  height: 44px;
+}
+.stella-focus .focus-device .live-details {
+  font-size: 10px;
+  margin-top: 0;
+  line-height: 1.6;
+}
+.stella-focus .focus-device .tv-quick {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 8px;
+}
+.stella-focus .focus-device .volume-slider {
+  font-size: 12px;
+}
+.stella-focus .focus-device input {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.stella-focus .focus-device input[type='checkbox'] {
+  width: auto;
+}
+.stella-focus .focus-device .per-tv-ads {
+  padding: 10px;
+  font-size: 11px;
+}
+.stella-focus .focus-device .per-tv-ads label {
+  font-size: 11px;
+}
+.stella-focus .focus-device .per-tv-ads small {
+  font-size: 10px;
+}
+.stella-focus .focus-device .per-tv-ads button,
+.stella-focus .focus-device .queue-controls button {
+  font-size: 10px;
+}
+.stella-focus .focus-device .remote-controls > summary {
+  font-size: 12px;
+}
+.stella-focus #xbox-panel .xbox-now {
+  gap: 13px;
+  margin: 12px 0;
+}
+.stella-focus #xbox-panel .xbox-now img {
+  width: 55px;
+  height: 70px;
+}
+.stella-focus #xbox-panel .xbox-now strong {
+  font-size: 13px;
+}
+.stella-focus #xbox-panel .xbox-now p,
+.stella-focus #xbox-panel > p {
+  font-size: 11px;
+}
+.stella-focus #xbox-panel .xbox-help {
+  line-height: 1.7;
+}
+.stella-focus #xbox-panel .status {
+  font-size: 10px;
+}
+.stella-focus #xbox-panel .xbox-auth strong {
+  overflow-wrap: anywhere;
+  font-size: 24px;
+}
+.stella-focus #stella-music {
+  padding: 0;
+  margin: 0 0 24px;
+  border: 0;
+  border-top: 1px solid #344b68;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.stella-focus .focus-music-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 0 12px;
+}
+.stella-focus .focus-music-art {
+  background: #263f65;
+  color: #bed7ff;
+  border-radius: 11px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.stella-focus .focus-music-art .focus-icon {
+  width: 23px;
+  height: 23px;
+}
+.stella-focus .focus-music-info {
+  min-width: 0;
+  flex: 1;
+}
+.stella-focus .focus-music-info > .heading {
+  display: block;
+}
+.stella-focus .focus-music-info h2 {
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #aec7e8;
+  margin: 0 0 3px;
+  font-weight: 600;
+}
+.stella-focus .focus-music-info .music-now-playing {
+  font-size: 13px;
+  font-weight: 500;
+  color: #e0eafb;
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.stella-focus .focus-music-badge {
+  display: block;
+  font-size: 10px;
+  color: #a8bbd6;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.stella-focus .focus-music-badge[data-connected='false'] {
+  color: #e1bd88;
+}
+.stella-focus .focus-music-transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.stella-focus .focus-music-transport button {
+  background: none;
+  border: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  width: 34px;
+  min-height: 36px;
+  height: 36px;
+  border-radius: 100%;
+}
+.stella-focus .focus-music-transport button[aria-label='Pause music'],
+.stella-focus .focus-music-transport button[aria-label='Resume music'] {
+  background: #cadcf8;
+  color: #15243f;
+}
+.stella-focus .focus-music-options {
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+.stella-focus .focus-music-options > summary {
+  font-size: 11px;
+  color: #adc4e6;
+  line-height: 28px;
+  min-height: 28px;
+}
+.stella-focus .focus-music-options[open] {
+  border: 1px solid var(--focus-border);
+  border-radius: 17px;
+  padding: 18px 20px;
+  background: #0e192a;
+  margin-top: 12px;
+}
+.stella-focus .focus-music-options > button {
+  margin: 12px 8px 0 0;
+}
+.stella-focus .music-search input,
+.stella-focus .music-search select {
+  min-width: 0;
+  font-size: 14px;
+}
+.stella-focus .music-search {
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 0.35fr) auto;
+}
+.stella-focus .music-setup {
+  font-size: 12px;
+}
+.stella-focus .music-setup input,
+.stella-focus .music-setup select {
+  max-width: 100%;
+}
+.stella-focus #notice {
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 0;
+  margin: 0 0 15px;
+  color: #bdd6fa;
+  overflow-wrap: anywhere;
+}
+.stella-focus .command-feedback {
+  margin: 15px 0 22px;
+  background: #101e32;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.stella-focus .command-feedback p {
+  line-height: 1.7;
+}
+.stella-focus .focus-more,
+.stella-focus main > .settings {
+  padding: 0;
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid #2b405b;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.stella-focus .focus-more > summary,
+.stella-focus main > .settings > summary {
+  font-size: 12px;
+  color: #bdcfe8;
+  min-height: 45px;
+  line-height: 45px;
+  padding: 0;
+}
+.stella-focus .focus-more[open],
+.stella-focus main > .settings[open] {
+  padding-bottom: 20px;
+}
+.stella-focus .focus-more > .management,
+.stella-focus .focus-more > .library {
+  margin: 12px 0;
+  background: #0e192a;
+  border: 1px solid var(--focus-border);
+  border-radius: 16px;
+  padding: 15px 18px;
+}
+.stella-focus .focus-more > .management > summary,
+.stella-focus .focus-more > .library > summary {
+  font-size: 13px;
+}
+.stella-focus .focus-more .quick-global {
+  margin: 10px 0;
+}
+.stella-focus main > .settings > div {
+  background: #0e192a;
+  padding: 18px 22px;
+  border: 1px solid var(--focus-border);
+  border-radius: 18px;
+}
+.stella-focus .settings .card {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 0;
+}
+.stella-focus .focus-host-details {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.stella-focus .focus-host-details a {
+  color: #bad5ff;
+}
+.stella-focus footer {
+  margin-top: 23px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #9fb1ca;
+}
+.stella-focus details summary {
+  scroll-margin-top: 20px;
+}
+.stella-focus .settings,
+.stella-focus .library,
+.stella-focus #stella-diagnostics {
+  scroll-margin-top: 20px;
+}
+.stella-focus #voice-state[data-focus-idle='true'] {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stella-focus .focus-live-start:hover,
+  .stella-focus .focus-live-end:hover,
+  .stella-focus .focus-send:hover {
+    background: #cbdefd;
+  }
+  .stella-focus .focus-shortcut:hover,
+  .stella-focus .focus-header-tools button:hover {
+    background: #243c5e;
+  }
+  .stella-focus .focus-device > summary:hover {
+    background: #16243a;
+    border-radius: 17px;
+  }
+  .stella-focus .focus-recent:hover {
+    background: none;
+    color: #edf4ff;
+  }
+}
+@media (max-width: 880px) {
+  .stella-focus .focus-main {
+    padding: 28px 27px;
+  }
+  .stella-focus .focus-room {
+    grid-template-columns: 1fr;
+  }
+  .stella-focus #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stella-focus .focus-device > summary {
+    min-height: 77px;
+  }
+  .stella-focus .focus-question {
+    font-size: 58px;
+  }
+  .stella-focus #stella-live-trial {
+    margin-top: 42px;
+  }
+  .stella-focus .music-search {
+    grid-template-columns: 1fr 130px;
+  }
+  .stella-focus .music-search > button {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 580px) {
+  .stella-focus .focus-main {
+    padding: 23px 17px;
+  }
+  .stella-focus main > header {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .stella-focus .focus-brand {
+    padding-left: 44px;
+  }
+  .stella-focus .focus-mark {
+    width: 32px;
+    height: 34px;
+    font-size: 29px;
+    border-radius: 10px;
+  }
+  .stella-focus .focus-brand h1 {
+    font-size: 24px;
+  }
+  .stella-focus .focus-brand p {
+    font-size: 10px;
+  }
+  .stella-focus .focus-header-tools {
+    gap: 6px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+  .stella-focus .focus-host-badge {
+    font-size: 10px;
+    margin: 0;
+  }
+  .stella-focus .focus-header-tools button {
+    padding: 8px;
+    width: 32px;
+  }
+  .stella-focus .focus-header-settings span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .stella-focus .focus-header-settings .focus-icon {
+    margin: 0;
+    width: 15px;
+    height: 15px;
+  }
+  .stella-focus #refresh {
+    display: none;
+  }
+  .stella-focus #stella-live-trial {
+    margin-top: 47px;
+  }
+  .stella-focus #stella-live-trial .focus-question {
+    font-size: 48px;
+    margin-bottom: 19px;
+  }
+  .stella-focus .focus-kicker {
+    font-size: 9px;
+    margin-bottom: 20px;
+  }
+  .stella-focus #stella-live-trial .focus-description {
+    font-size: 14px;
+    max-width: 31ch;
+    margin-bottom: 25px;
+  }
+  .stella-focus .focus-live-actions {
+    gap: 8px;
+  }
+  .stella-focus .focus-live-actions button {
+    font-size: 11px;
+  }
+  .stella-focus #stella-talk-panel {
+    margin-top: 28px !important;
+  }
+  .stella-focus .focus-talk-heading small {
+    font-size: 9px;
+  }
+  .stella-focus #voice-form.focus-composer {
+    padding-left: 12px;
+    padding-right: 7px;
+    gap: 3px;
+  }
+  .stella-focus #voice-text {
+    font-size: 16px;
+  }
+  .stella-focus .focus-shortcuts {
+    gap: 7px;
+    margin: 16px auto 28px;
+  }
+  .stella-focus .focus-shortcut {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+  .stella-focus .focus-shortcut .focus-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .stella-focus #cards {
+    grid-template-columns: 1fr;
+  }
+  .stella-focus .focus-device > summary {
+    padding: 15px;
+    min-height: 75px;
+  }
+  .stella-focus .focus-music-strip {
+    gap: 11px;
+    flex-wrap: wrap;
+    padding-top: 18px;
+  }
+  .stella-focus .focus-music-info {
+    flex-basis: calc(100% - 60px);
+  }
+  .stella-focus .focus-music-info .music-now-playing {
+    font-size: 12px;
+  }
+  .stella-focus .focus-music-transport {
+    margin: 3px 0 0 auto;
+  }
+  .stella-focus .focus-music-options[open],
+  .stella-focus .focus-transcript[open],
+  .stella-focus .focus-live-options[open],
+  .stella-focus .focus-talk-options[open],
+  .stella-focus .focus-talk-history[open] {
+    padding: 15px;
+  }
+  .stella-focus .music-search {
+    grid-template-columns: 1fr;
+  }
+  .stella-focus .music-search > button {
+    grid-column: auto;
+  }
+  .stella-focus .settings > div {
+    padding: 15px !important;
+  }
+  .stella-focus .focus-device input,
+  .stella-focus .music-search input,
+  .stella-focus .music-search select,
+  .stella-focus input,
+  .stella-focus textarea,
+  .stella-focus select {
+    font-size: 16px;
+  }
+  .stella-focus .focus-more .quick-global {
+    align-items: stretch;
+  }
+  .stella-focus .focus-more .quick-global button {
+    font-size: 11px;
+  }
+  .stella-focus #chat-account,
+  .stella-focus #chat-model {
+    max-width: 100%;
+  }
+  .stella-focus .focus-main > footer {
+    font-size: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .stella-focus button,
+  .stella-focus .focus-header-tools button,
+  .stella-focus #voice-form .focus-send,
+  .stella-focus #speak.focus-push-to-talk,
+  .stella-focus .focus-music-transport button {
+    min-height: 44px;
+  }
+  .stella-focus #speak.focus-push-to-talk,
+  .stella-focus #voice-form .focus-send {
+    min-width: 38px;
+  }
+  .stella-focus .focus-device summary {
+    min-height: 80px;
+  }
+  .stella-focus input[type='range'] {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stella-focus button {
+    transition: none;
+  }
+  .stella-focus * {
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .stella-focus .focus-device,
+  .stella-focus #voice-form.focus-composer,
+  .stella-focus .focus-transcript[open],
+  .stella-focus .focus-live-options[open] {
+    background: #101a2b;
+    border-color: #6983a7;
+  }
+  .stella-focus .focus-muted {
+    color: #b9cbe3;
+  }
+}

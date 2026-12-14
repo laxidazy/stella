@@ -1,0 +1,577 @@
+.experience-group {
+  padding: 20px 0;
+  border-top: 1px solid #344661;
+  margin-top: 18px;
+}
+.experience-group h3 {
+  margin: 0 0 12px;
+}
+.experience-group label {
+  margin: 14px 0 0;
+}
+.experience-group .settings-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a7b8d0;
+}
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inline-check input {
+  width: auto;
+  margin: 0;
+  min-width: 18px;
+  min-height: 18px;
+}
+.context-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  color: #b6c5da;
+  font-size: 13px;
+}
+.context-row button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.command-feedback {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border-left: 3px solid #789ad0;
+  background: #101a2b;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.command-feedback[hidden] {
+  display: none;
+}
+.command-feedback[data-state='confirmed'] {
+  border-left-color: #85d7bd;
+}
+.command-feedback[data-state='failed'],
+.command-feedback[data-state='unverified'] {
+  border-left-color: #e7bd78;
+}
+.command-feedback p {
+  margin: 7px 0;
+  line-height: 1.5;
+}
+.command-feedback button {
+  font-size: 13px;
+  padding: 8px 12px;
+  margin-top: 6px;
+}
+.command-feedback a {
+  display: block;
+  color: #a9ceff;
+  margin-top: 10px;
+}
+.recovery-help {
+  color: #c4d1e4;
+}
+.paired-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.pairing-code {
+  margin-top: 16px;
+  padding: 16px;
+  background: #0b1321;
+  border-radius: 10px;
+}
+.pairing-code strong {
+  font-size: 30px;
+  letter-spacing: 5px;
+}
+.experience-group a {
+  color: #a9ceff;
+  overflow-wrap: anywhere;
+}
+.appearance-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+}
+.appearance-controls label {
+  display: block;
+}
+.appearance-controls input[type='range'] {
+  padding: 0;
+  accent-color: #75a5ff;
+  min-height: 28px;
+}
+.appearance-controls output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.experience-group button {
+  min-height: 42px;
+}
+.experience-group input,
+.experience-group select {
+  font-size: 16px;
+}
+button:active:not(:disabled) {
+  filter: brightness(1.12);
+}
+@media (max-width: 600px) {
+  .appearance-controls {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    min-width: 0;
+  }
+  .row > button,
+  .quick-global > button {
+    min-height: 44px;
+  }
+  .context-row {
+    align-items: flex-start;
+  }
+  .paired-device {
+    flex-wrap: wrap;
+  }
+  .compact-voice .heading {
+    align-items: flex-start;
+  }
+  .compact-voice .heading > div {
+    flex: 1 1 100%;
+  }
+  .compact-voice #speak {
+    flex: 1;
+  }
+  main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .routine-step label {
+    min-width: 100%;
+  }
+  .row {
+    gap: 10px;
+  }
+  .experience-group .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  header {
+    gap: 10px;
+  }
+  header > div {
+    min-width: 0;
+  }
+  header > button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .per-tv-ads {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .context-row,
+  .command-feedback {
+    scroll-behavior: auto;
+  }
+}
+.stella-panel {
+  margin: 0 0 22px;
+  padding: 22px;
+}
+.stella-panel > p {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+}
+.stella-log {
+  max-height: 360px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.stella-log:empty {
+  display: none;
+}
+.stella-message {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #101d30;
+  border: 1px solid #283d59;
+  overflow-wrap: anywhere;
+}
+.stella-you {
+  margin-left: 10%;
+  background: #15243b;
+}
+.stella-message strong {
+  font-size: 13px;
+  color: #adc9f2;
+}
+.stella-message p {
+  color: #d5dfed;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.stella-sources {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.stella-message a {
+  color: #a9ceff;
+  text-decoration: underline;
+}
+.stella-panel small {
+  display: block;
+  color: #9bacc4;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+.stella-panel label {
+  margin-top: 14px;
+}
+.stella-panel .stella-reply-status:empty {
+  display: none;
+}
+#stella-settings select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+#stella-settings output {
+  float: right;
+  color: #bbd5f8;
+}
+#stella-settings input[type='range'] {
+  padding: 0;
+  accent-color: #75a5ff;
+}
+.stella-reply-status {
+  font-size: 14px;
+  color: #b9d1f4;
+}
+#stella-settings > button {
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .stella-panel {
+    padding: 18px;
+  }
+  .stella-you {
+    margin-left: 4%;
+  }
+  .stella-panel .row > button {
+    flex: 1 1 auto;
+  }
+}
+.stella-personality form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 22px;
+}
+.stella-personality select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.stella-personality .inline-check,
+.stella-personality button {
+  grid-column: 1 / -1;
+}
+.stella-personality button {
+  margin-top: 16px;
+  justify-self: start;
+}
+.stella-personality .settings-hint {
+  max-width: 75ch;
+}
+@media (max-width: 600px) {
+  .stella-personality form {
+    grid-template-columns: 1fr;
+  }
+}
+.stella-memory-details {
+  margin: 16px 0;
+}
+.stella-memory-details form {
+  border-top: 1px solid #344661;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.stella-memory-details textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  margin-top: 8px;
+  color: #eef3fb;
+  background: #0e1623;
+  border: 1px solid #344661;
+  border-radius: 10px;
+}
+.stella-memory-details select {
+  display: block;
+  margin-top: 8px;
+}
+.stella-memory-list {
+  max-height: 420px;
+  overflow: auto;
+}
+.stella-memory-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #344661;
+  overflow-wrap: anywhere;
+}
+.stella-memory-item p {
+  white-space: pre-wrap;
+  margin: 7px 0;
+  line-height: 1.5;
+}
+.stella-memory-item small,
+.stella-debug-item small {
+  color: #a8bcd8;
+}
+.stella-debug-list {
+  max-height: 600px;
+  overflow: auto;
+}
+.stella-debug-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #344661;
+}
+.stella-debug-item pre {
+  max-height: 350px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  background: #0b1421;
+  padding: 12px;
+  border-radius: 8px;
+}
+.stella-debug-item summary {
+  line-height: 1.5;
+}
+.experience-group .row[hidden] {
+  display: none;
+}
+.experience-group a {
+  align-self: center;
+}
+
+#stella-live-trial [hidden],
+#stella-saved-memory [hidden] {
+  display: none !important;
+}
+/* Music is controlled on the configured player; this panel never creates audio. */
+.music-search select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #344661;
+  border-radius: 10px;
+  background: #0e1623;
+  color: #eef3fb;
+  font: inherit;
+}
+.music-search label {
+  display: block;
+}
+.stella-music {
+  margin: 24px 0;
+  padding: 24px;
+}
+.music-connection {
+  padding: 12px 14px;
+  background: #14233a;
+  border-radius: 10px;
+  color: #bfd4f4;
+}
+.music-connection[data-state='connected'] {
+  background: #102e27;
+  color: #b8ead1;
+}
+.music-now-playing {
+  font-weight: 600;
+  line-height: 1.6;
+}
+.music-search {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(120px, 0.35fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin: 20px 0;
+}
+.music-search label {
+  margin: 0;
+}
+.music-search button {
+  margin: 0;
+}
+.music-volume {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.music-volume label {
+  max-width: 200px;
+  margin: 0;
+}
+.music-choice {
+  border: 1px solid #344661;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 10px 0;
+}
+.music-choice p {
+  margin: 0 0 8px;
+}
+.music-choice button {
+  margin: 0 8px 0 0;
+}
+.music-setup {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #344661;
+}
+.music-setup form > label {
+  display: block;
+  margin: 14px 0;
+}
+.music-setup input[type='checkbox'] {
+  width: auto;
+  margin-left: 12px;
+}
+.music-setup small {
+  display: block;
+  color: #a5b8cf;
+  line-height: 1.5;
+}
+.music-players {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.stella-music ol {
+  padding-left: 22px;
+  line-height: 1.8;
+}
+.stella-music input:focus-visible,
+.stella-music button:focus-visible,
+.stella-music select:focus-visible {
+  outline: 2px solid #9bc2ff;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .stella-music {
+    padding: 18px;
+  }
+  .music-search {
+    grid-template-columns: 1fr;
+  }
+  .music-search button {
+    width: 100%;
+  }
+  .music-volume {
+    align-items: stretch;
+  }
+  .music-volume label {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+#stella-talk-panel > #stella {
+  margin: 20px 0 0;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid #344661;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.stella-status {
+  border: 1px solid #3c577b;
+  background: #12223a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.stella-status-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.stella-status-heading small {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.stella-status-dot {
+  width: 9px;
+  height: 9px;
+  background: #8ba6c9;
+  border-radius: 50%;
+  flex: none;
+}
+.stella-status[data-state='listening'] .stella-status-dot {
+  background: #88d6bd;
+}
+.stella-status[data-state='working'] .stella-status-dot,
+.stella-status[data-state='thinking'] .stella-status-dot {
+  background: #87baff;
+}
+.stella-status[data-state='attention'] .stella-status-dot {
+  background: #e9bd79;
+}
+.stella-status p {
+  margin: 7px 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.stella-debug-timeline {
+  list-style: none;
+  padding-left: 0;
+  border-left: 2px solid #3c577b;
+  margin-left: 5px;
+}
+.stella-debug-timeline li {
+  padding: 8px 0 8px 16px;
+}
+.stella-debug-timeline li strong {
+  color: #b3d3ff;
+  font-size: 13px;
+}
+.stella-debug-timeline li p {
+  white-space: pre-line;
+  margin: 5px 0;
+}
+.stella-debug-list textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0b1421;
+  color: #e2ebf8;
+  border: 1px solid #344661;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.stella-status > button {
+  padding: 6px 10px;
+  margin-top: 10px;
+  font-size: 12px;
+}

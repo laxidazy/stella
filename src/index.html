@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>TV Command Center</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c111b;
+      color: #f3f6fc;
+      font:
+        16px system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1150px;
+      margin: auto;
+      padding: 48px 24px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 38px;
+      letter-spacing: -1.5px;
+      margin: 6px 0;
+    }
+    p {
+      color: #9aa9bf;
+    }
+    small,
+    .eyebrow {
+      color: #8cabe1;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .card {
+      background: #151e2d;
+      border: 1px solid #2b3950;
+      border-radius: 22px;
+      padding: 26px;
+    }
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h2 {
+      margin: 0 0 5px;
+    }
+    .status {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 20px;
+      background: #273247;
+      color: #b7c5d9;
+    }
+    .online {
+      background: #133d34;
+      color: #85e6bd;
+    }
+    button,
+    input {
+      font: inherit;
+      border-radius: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #344661;
+      background: #21314a;
+      color: #f3f6fc;
+      padding: 12px 16px;
+    }
+    button:hover {
+      background: #30496d;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #8bb7ff;
+      outline-offset: 3px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 8px;
+      justify-content: center;
+      margin: 25px 0;
+    }
+    .dpad button {
+      height: 52px;
+      padding: 0;
+    }
+    .dpad .empty {
+      visibility: hidden;
+    }
+    .primary {
+      background: #3670d8;
+      border-color: #568ce9;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      background: #0e1623;
+      border: 1px solid #344661;
+      color: white;
+      margin-top: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 24px;
+      color: #b6c5da;
+      font-size: 14px;
+    }
+    .both {
+      margin-top: 24px;
+    }
+    .note {
+      min-height: 24px;
+      color: #91c9ff;
+      font-size: 14px;
+      margin-top: 24px;
+    }
+    footer {
+      margin-top: 26px;
+      color: #788aa5;
+      font-size: 13px;
+    }
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        align-items: flex-start;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      main {
+        padding: 28px 16px;
+      }
+      .card {
+        padding: 22px;
+      }
+    }
+    select {
+      font: inherit;
+      padding: 10px;
+      background: #0e1623;
+      color: #f3f6fc;
+      border: 1px solid #344661;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+    .features {
+      margin-top: 24px;
+    }
+    .feature-panel {
+      margin-top: 20px;
+    }
+    .feature-panel[hidden] {
+      display: none;
+    }
+    .feature-item {
+      padding: 16px 0;
+      border-bottom: 1px solid #344661;
+    }
+    .feature-item button,
+    .feature-item a {
+      margin: 8px 8px 0 0;
+    }
+    .feature-item a {
+      color: #9ec6ff;
+    }
+    .routine-step {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+      padding: 10px 0;
+      border-bottom: 1px solid #344661;
+    }
+    .routine-step label {
+      flex: 1;
+      min-width: 115px;
+      margin: 5px 0;
+    }
+    .routine-step select {
+      width: 100%;
+    }
+    .routine-step input {
+      margin-top: 4px;
+    }
+    .feature-tabs button[aria-pressed='true'] {
+      background: #3670d8;
+    }
+    .activity-list {
+      padding-left: 22px;
+      max-height: 450px;
+      overflow: auto;
+    }
+    .activity-list li {
+      padding: 8px 0;
+    }
+    .activity-list p {
+      margin: 4px 0;
+    }
+    .live-details {
+      border-top: 1px solid #344661;
+      margin-top: 20px;
+      padding-top: 12px;
+      font-size: 13px;
+    }
+    .live-details p {
+      margin: 5px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .feature-notice {
+      color: #91c9ff;
+      min-height: 24px;
+    }
+    .disclosure {
+      margin-top: 22px;
+      padding: 20px;
+    }
+    .disclosure > summary {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .disclosure[open] > summary {
+      margin-bottom: 18px;
+    }
+    .management .features {
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+    }
+    .inner-card,
+    .settings .card {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .library > section {
+      border: 0;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+    }
+    .compact-voice {
+      padding: 20px;
+      margin-bottom: 20px !important;
+    }
+    .compact-voice label {
+      margin-top: 12px;
+    }
+    .compact-voice #voice-target {
+      padding: 8px !important;
+      margin-top: 6px !important;
+    }
+    .voice-help {
+      margin-top: 14px;
+    }
+    .voice-help p {
+      font-size: 14px;
+    }
+    .quick-global {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+    .operations-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+      font-size: 13px;
+      color: #b6c5da;
+    }
+    .operations-bar button {
+      padding: 8px 12px;
+    }
+    .tv-quick {
+      border-top: 1px solid #344661;
+      margin-top: 14px;
+      padding-top: 10px;
+    }
+    .volume-slider {
+      display: block;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .volume-slider input[type='range'] {
+      padding: 0;
+      margin-top: 12px;
+      accent-color: #75a5ff;
+      cursor: pointer;
+    }
+    .live-details {
+      border: 0;
+      padding-top: 0;
+      margin-top: 16px;
+    }
+    .remote-controls {
+      margin-top: 18px;
+      border-top: 1px solid #344661;
+      padding-top: 14px;
+    }
+    .remote-controls > summary {
+      font-size: 14px;
+      color: #a5bddf;
+    }
+    .per-tv-ads {
+      margin-top: 18px;
+      padding: 12px;
+      background: #0e1623;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .per-tv-ads label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .per-tv-ads input {
+      width: auto;
+      margin: 0;
+    }
+    .per-tv-ads button,
+    .queue-controls button {
+      font-size: 12px;
+      padding: 7px 9px;
+    }
+    .per-tv-ads small {
+      width: 100%;
+      color: #a5b8cf;
+    }
+    .queue-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .queue-controls small {
+      width: 100%;
+      color: #93a6c2;
+    }
+    #notice {
+      margin: 10px 0 18px;
+    }
+    .settings .both {
+      border: 0;
+    }
+    header {
+      margin-bottom: 22px;
+    }
+    main {
+      padding-top: 28px;
+    }
+    .compact-voice .heading {
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .compact-voice .voice-target-inline {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .voice-target-inline select {
+      min-width: 130px;
+    }
+    .voice-subcontrols {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .voice-subcontrols .voice-help {
+      margin: 0;
+    }
+    .voice-subcontrols details[open] {
+      flex-basis: 100%;
+    }
+    .quick-global .operations-bar {
+      margin: 0;
+    }
+    .operations-bar span:empty {
+      display: none;
+    }
+    #notice:empty {
+      display: none;
+    }
+    @media (max-width: 750px) {
+      .compact-voice .heading {
+        align-items: start;
+      }
+      .compact-voice #speak {
+        padding: 10px;
+      }
+      .voice-subcontrols {
+        gap: 12px;
+      }
+    }
+    /* The particle field stays behind the interface and never receives input. */
+    body {
+      background: #03060b;
+      isolation: isolate;
+    }
+    main {
+      position: relative;
+      z-index: 1;
+    }
+    .ambient-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 80% 15%, #10213d 0%, #050b15 45%, #020407 100%);
+    }
+    .ambient-background canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .ambient-background::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at 55% 35%,
+        transparent 15%,
+        rgba(2, 5, 10, 0.14) 65%,
+        rgba(2, 5, 10, 0.5) 100%
+      );
+      pointer-events: none;
+    }
+    .card {
+      background: linear-gradient(135deg, rgba(16, 24, 39, 0.94), rgba(10, 17, 29, 0.9));
+      border-color: rgba(126, 160, 207, 0.2);
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.26),
+        inset 0 1px rgba(173, 201, 245, 0.025);
+    }
+    .compact-voice {
+      backdrop-filter: blur(8px);
+    }
+    .background-motion-setting {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      margin: 18px 0;
+    }
+    .background-motion-setting input {
+      width: auto;
+      margin: 0;
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .card {
+        background: #101827;
+        backdrop-filter: none;
+        border-color: #577298;
+      }
+      .compact-voice {
+        backdrop-filter: none;
+      }
+    }
+  </style>
+  <div class="ambient-background" aria-hidden="true"><canvas id="particle-wave"></canvas></div>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">Your living room</div>
+        <h1>Command Center</h1>
+        <p>Two screens. Your controls.</p>
+      </div>
+      <button id="refresh">Refresh status</button>
+    </header>
+    <div class="grid" id="cards"></div>
+    <section class="card both">
+      <h2>Both TVs</h2>
+      <p>Send one command to both screens.</p>
+      <div class="row" id="both"></div>
+    </section>
+    <div class="note" id="notice" role="status" aria-live="polite">Checking connections…</div>
+    <footer>
+      Runs on this computer · Keep this computer awake to use the controls. Use Speak command for
+      voice control. Use Routines, Sleep timers, Apps & aliases, and Recent activity for more
+      controls.
+    </footer>
+  </main>
+  <link rel="stylesheet" href="/experience.css" /><link
+    rel="stylesheet"
+    href="/focus-dashboard.css"
+  />
+  <script src="/stella-results.js"></script>
+  <script src="/stella-speech.js"></script>
+  <script src="/stella-stream.js"></script>
+  <script src="/voice-context.js"></script>
+  <script src="/command-ui.js"></script>
+  <script>
+    const labels = {
+      home: 'Home',
+      back: 'Back',
+      youtube: 'YouTube',
+      play: 'Play',
+      pause: 'Pause',
+      volumeDown: 'Volume −',
+      volumeUp: 'Volume +',
+      mute: 'Toggle mute',
+      reconnect: 'Reconnect',
+    };
+    const cards = document.querySelector('#cards'),
+      notice = document.querySelector('#notice');
+    function button(tv, action, label) {
+      return `<button data-tv="${tv}" data-action="${action}">${label || labels[action]}</button>`;
+    }
+    for (const [tv, title] of [
+      ['top', 'Top TV'],
+      ['bottom', 'Bottom TV'],
+    ]) {
+      cards.insertAdjacentHTML(
+        'beforeend',
+        `<section class="card"><div class="heading"><div><h2>${title}</h2></div><span class="status" id="status-${tv}">Checking</span></div><div class="row">${['home', 'back', 'youtube'].map((a) => button(tv, a)).join('')}</div><div class="dpad"><span class="empty"></span>${button(tv, 'up', '↑')}<span class="empty"></span>${button(tv, 'left', '←')}${button(tv, 'select', 'OK')}${button(tv, 'right', '→')}<span class="empty"></span>${button(tv, 'down', '↓')}<span class="empty"></span></div><div class="row">${['play', 'pause', 'volumeDown', 'volumeUp', 'mute'].map((a) => button(tv, a)).join('')}</div><label for="url-${tv}">Play a YouTube video</label><input id="url-${tv}" type="url" placeholder="Paste a YouTube video link"><div class="row">${button(tv, 'video', 'Play video')}${button(tv, 'reconnect')}</div></section>`,
+      );
+    }
+    document.querySelector('#both').innerHTML = [
+      'home',
+      'youtube',
+      'play',
+      'pause',
+      'volumeDown',
+      'mute',
+      'reconnect',
+    ]
+      .map((a) => button('both', a))
+      .join('');
+    async function status() {
+      try {
+        const r = await fetch('/api/status');
+        const data = await r.json();
+        if (!r.ok) throw Error(data.error);
+        for (const tv of ['top', 'bottom']) {
+          const el = document.querySelector('#status-' + tv);
+          el.textContent = data[tv] === 'device' ? 'Connected' : data[tv];
+          el.classList.toggle('online', data[tv] === 'device');
+        }
+      } catch (e) {
+        notice.textContent = 'Connection check failed: ' + e.message;
+      }
+    }
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-action]');
+      if (!b) return;
+      b.disabled = true;
+      notice.textContent = 'Sending command…';
+      try {
+        const r = await fetch('/api/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tv: b.dataset.tv,
+            action: b.dataset.action,
+            url: document.querySelector('#url-' + b.dataset.tv)?.value,
+          }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw Error(data.error);
+        notice.textContent = data.results
+          .map(
+            (x) =>
+              `${x.tv === 'top' ? 'Top TV' : 'Bottom TV'}: ${x.ok ? x.message || 'command sent' : x.error}`,
+          )
+          .join(' · ');
+        if (b.dataset.action === 'reconnect') await status();
+      } catch (err) {
+        notice.textContent = err.message;
+      } finally {
+        b.disabled = false;
+      }
+    });
+    document.querySelector('#refresh').onclick = status;
+    status();
+    setInterval(status, 15000);
+  </script>
+  <script src="/music-commands.js"></script>
+  <script src="/voice.js"></script>
+  <script src="/auth-ui.js"></script>
+  <script src="/ad-skip-ui.js"></script>
+  <script src="/saved-bin-ui.js"></script>
+  <script src="/input-ui.js"></script>
+  <script src="/features-ui.js"></script>
+  <script src="/quick-controls-ui.js"></script>
+  <script src="/particle-background.js"></script>
+  <script src="/xbox-ui.js"></script>
+  <script src="/remote-access-ui.js"></script>
+  <script src="/stella-ui.js"></script>
+  <script src="/stella-debug-view.js"></script>
+  <script src="/stella-memory-ui.js"></script>
+  <script src="/stella-live.js"></script>
+  <script src="/stella-live-ui.js"></script>
+  <script src="/music-ui.js"></script>
+  <script src="/stella-status-ui.js"></script>
+  <script src="/pi-dashboard-ui.js"></script>
+  <script id="dashboard-panel-order">
+    // Move the existing nodes after all panels mount, preserving controls and listeners.
+    document.addEventListener('DOMContentLoaded', () => {
+      const main = document.querySelector('main'),
+        live = document.querySelector('#stella-live-trial'),
+        talk = document.querySelector('#speak').closest('section'),
+        conversation = document.querySelector('#stella'),
+        xbox = document.querySelector('#xbox-panel'),
+        tvs = document.querySelector('#cards'),
+        music = document.querySelector('#stella-music');
+      talk.id = 'stella-talk-panel';
+      const heading = talk.querySelector('h2');
+      heading.id = 'stella-talk-title';
+      talk.setAttribute('aria-labelledby', heading.id);
+      // Keep push-to-talk and the typed conversation together as one Talk to Stella panel.
+      conversation.querySelector(':scope > .heading')?.remove();
+      conversation.classList.remove('card');
+      conversation.setAttribute('aria-label', 'Text conversation with Stella');
+      talk.append(conversation);
+      main.querySelector(':scope > header').after(live, talk, xbox, tvs, music);
+    });
+  </script>
+  <script src="/focus-dashboard.js"></script>
+</html>
