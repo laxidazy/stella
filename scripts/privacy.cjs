@@ -22,6 +22,12 @@ const checks = {
 };
 const paths =
   /^(?:\.env\.example|\.gitignore|\.gitattributes|README\.md|SECURITY\.md|package\.json|docs\/[\w-]+\.md|scripts\/[\w-]+\.cjs|tests\/[\w.-]+\.test\.cjs|(?:src|native)\/[\w.-]+\.(?:cjs|js|py|html|css|ps1|cs)|src\/(?:[\w-]+-requirements|XBOX-NOTICES)\.txt)$/;
+// Only these visually reviewed demo captures may bypass text scanning.
+// Check pixels and metadata before approving any replacement.
+const previews = new Map([
+  ['docs/dashboard.jpg', 'd9a6463ca9e954642e34962771ab9078e2b17fe89687b027314c181cca473282'],
+  ['docs/controls.jpg', '40571d5e6ec1083e9575a3bb0597056edf4792b93e709e2a10f57ec9600a4303'],
+]);
 const hashes = entries.map((e) => e.split(' ')[1]);
 const blobs = execFileSync('git', ['cat-file', '--batch'], {
   input: hashes.join('\n') + '\n',
@@ -39,6 +45,13 @@ for (const entry of entries) {
   function report(reason) {
     issues++;
     console.error(file + ' — ' + reason);
+  }
+  if (previews.has(file)) {
+    const bytes = blobs.subarray(boundary + 1, boundary + 1 + size);
+    const digest = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+    if (!meta.startsWith('100644 ') || digest !== previews.get(file))
+      report('Unreviewed dashboard capture');
+    continue;
   }
   if (!paths.test(file) || !/^100(644|755) [a-f0-9]+ 0$/.test(meta) || /[\0\ufffd]/.test(content))
     report('Unexpected path, binary or encoding');

@@ -6,6 +6,16 @@ Ask Stella to get the Xbox ready while a video plays on the other screen. She wa
 
 [Setup](docs/setup.md) · [How it works](docs/architecture.md) · [Privacy](SECURITY.md)
 
+![Stella dashboard with a voice button, text input and shortcuts for gaming, videos and night mode](docs/dashboard.jpg)
+
+*Both screenshots use fictional demo data. No live devices or accounts were connected.*
+
+## Device controls
+
+Expand a device to see its playback state and remote. Here, the top TV is playing YouTube while the bottom TV shows the Xbox on HDMI 1. The music player stays within reach below both screens.
+
+![Expanded Xbox and TV controls showing independent volume sliders, app shortcuts, YouTube monitoring and music playback](docs/controls.jpg)
+
 ## One request, two devices
 
 ```mermaid

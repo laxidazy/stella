@@ -26,6 +26,8 @@
 !/tests/*.test.cjs
 !/scripts/*.cjs
 !/docs/*.md
+!/docs/dashboard.jpg
+!/docs/controls.jpg
 .env*
 !/.env.example
 *.local.*
