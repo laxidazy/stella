@@ -246,6 +246,7 @@ const connections = require('./connections.cjs').createConnections({
     stellaDiagnostics.event(operationContext.getStore()?.requestId, 'connection', event),
 });
 const recommendations = require('./recommendations.cjs').createRecommendations(run, TVs, {
+  remoteStatus: (tv) => youtubeAdRemote.status(tv),
   onEvent: (tv, event) => {
     const requestId = operationContext.getStore()?.requestId;
     activity.add({ tv, action: 'youtubeSession', source: 'youtube-session', requestId, ...event });
@@ -431,10 +432,15 @@ async function rawCommand(tv, action, url, value, expectedVideo) {
     await xbox.preflight(signal);
     if (action === 'xboxPowerOn') {
       const detail = await xbox.awake(signal);
-      return { ...detail, message: 'Xbox wake completed. Console command confirmed.' };
+      return {
+        ...detail,
+        message: detail.ready
+          ? 'Xbox wake confirmed and the console reports On.'
+          : 'Xbox accepted the wake command, but readiness is unverified.',
+      };
     }
     if (action === 'xboxLaunch') {
-      await Promise.all([
+      const [wake] = await Promise.all([
         xbox.awake(signal),
         command('bottom', 'powerOn', undefined, undefined, {
           source: 'Xbox preparation',
@@ -442,6 +448,7 @@ async function rawCommand(tv, action, url, value, expectedVideo) {
         }),
       ]);
       signal?.throwIfAborted();
+      if (!wake.ready) throw Error('Xbox readiness was not confirmed. The game was not launched.');
       await command('bottom', 'inputSet', 'hdmi1', undefined, {
         source: 'Xbox preparation',
         externalSignal: signal,

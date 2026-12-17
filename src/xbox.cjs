@@ -259,11 +259,14 @@ function createXbox({
       operationId: result.opId || null,
     };
   }
-  async function awake(signal) {
+  async function awake(signal, retry = true, expectedId = selected()) {
+    if (selected() !== expectedId) throw Error('Xbox selection changed. Please ask again.');
+    if (current?.remoteManagementEnabled === false)
+      throw Error('Enable remote features on the Xbox before waking it.');
     signal?.throwIfAborted();
     try {
       // The cached/cloud On field can remain On after standby. Wake is idempotent:
-      // issue the explicit request once and verify that exact operation instead.
+      // verify the operation ID, then check fresh availability independently.
       const requested = await send('powerOn', '', signal),
         operationId = requested.operationId;
       if (!operationId)
@@ -286,7 +289,17 @@ function createXbox({
         );
         if (operation?.operationStatus === 'Succeeded' && operation.succeeded === true) {
           checkedAt = 0;
-          return { wakeTransport: 'cloud', wakeConfirmedBy: 'operation' };
+          for (let check = 0; check < 3; check++) {
+            if (check) await wait(1500);
+            signal?.throwIfAborted();
+            if (selected() !== expectedId) throw Error('Console selection changed.');
+            const status = await refresh(true).catch(() => null);
+            signal?.throwIfAborted();
+            if (status?.power === 'On')
+              return { wakeTransport: 'cloud', wakeConfirmedBy: 'operation', ready: true };
+            if (!status) break;
+          }
+          return { wakeTransport: 'cloud', wakeConfirmedBy: 'operation', ready: false };
         }
         if (
           operation &&
@@ -322,8 +335,13 @@ function createXbox({
         e.code = 'XBOX_ASSISTANT_CONTROL_DISABLED';
         throw e;
       }
+      if (retry && observed?.remoteManagementEnabled !== false) {
+        await wait(3500);
+        signal?.throwIfAborted();
+        return awake(signal, false, expectedId);
+      }
       const e = Error(
-        'Microsoft could not deliver the Xbox wake request (ErrorCallingWNS). This attempt has ended. Restart the Xbox from its controller, then retry; Sleep and digital assistants must stay enabled.',
+        'Microsoft could not deliver the Xbox wake request (ErrorCallingWNS). Check the console network and Sleep settings. Wake it with the controller if offline.',
       );
       e.code = 'XBOX_WAKE_UNAVAILABLE';
       e.cause = error;

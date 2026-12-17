@@ -1,5 +1,9 @@
 # How Stella handles a request
 
+A short answer like “yes” can confirm one specific proposal in the current conversation. A rejected, expired or ambiguous proposal needs a new request. “Try again” can repeat an eligible failed step once within two minutes. When several devices failed, name the device. Relative volume changes, toggles and entire routines are excluded from retries.
+
+YouTube startup checks media state and recent paired playback updates before reading the screen. If a capture is blank or unavailable, Stella can check accessible menu labels. A blank frame alone never triggers a restart or profile selection. Opening the app and confirming video playback are separate outcomes. Xbox launches also wait for the console to report that it is on.
+
 ```mermaid
 flowchart TD
   A[Dashboard or live voice] --> B[Resolve intent and device]

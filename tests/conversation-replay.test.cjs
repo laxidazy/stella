@@ -28,8 +28,7 @@ assert.equal(parse('Turn on the Xbox').showXbox, undefined);
 for (const verb of ['Open up', 'Pull up', 'Bring up', 'Put up'])
   assert.deepEqual(parse(verb + ' YouTube on the bottom TV.'), {
     tv: 'bottom',
-    action: 'appOpen',
-    url: 'youtube',
+    action: 'youtube',
   });
 for (const bin of ['ben', 'band', 'bin'])
   assert.deepEqual(parse('Play video from the saved ' + bin + ' on the top TV.'), {

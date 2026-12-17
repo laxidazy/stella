@@ -124,6 +124,9 @@ function createCommandResults({ run, tvs, wait = (ms) => new Promise((r) => setT
       message,
       ...extra,
     });
+    if (action === 'xboxPowerOn' && detail.ready === false)
+      return result('unverified', detail.message);
+    if (action === 'youtube' && detail.foregroundOnly) return result('unverified', detail.message);
     if (action === 'youtubeSearch')
       return result(
         detail.searchVerified === true ? 'confirmed' : 'unverified',

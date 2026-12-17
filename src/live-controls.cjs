@@ -145,7 +145,8 @@ const TOOLS = [
 ];
 function planTimeout(plan, base = 45000) {
   const cost = {
-    xboxPowerOn: 90000,
+    youtube: 120000,
+    xboxPowerOn: 120000,
     xboxLaunch: 150000,
     youtubeSearch: 180000,
     recommendedPlay: 90000,
@@ -224,6 +225,7 @@ function createLiveControls({
   const resolveGame = createGameResolver?.() || resolveGameRequest;
   const context = createVoiceContext({ parse: parseVoice, now }),
     dialogue = createRequestDialogue({ now }),
+    retries = require('./session-retry.cjs').createRetries(now),
     sessionId = 'live-' + randomUUID(),
     calls = new Map(),
     fingerprints = new Map(),
@@ -255,6 +257,7 @@ function createLiveControls({
     if (all && reason === 'explicit_stop') {
       resolveGame?.clear?.();
       dialogue.clear();
+      retries.clear();
     }
     if (
       !Array.isArray(callIds) ||
@@ -305,6 +308,7 @@ function createLiveControls({
         trace?.event('connection_check', progress);
       },
       onPlan: (plan) => {
+        job.plan = plan;
         trace?.event('plan_ready', { plan });
         job.report?.({ stage: 'working', detail: plan.message || 'Running the requested task.' });
         const ms = Math.max(job.minimumTimeout || 0, planTimeout(plan, timeoutMs));
@@ -342,6 +346,7 @@ function createLiveControls({
       if (job.stopRequest) {
         resolveGame?.clear?.();
         dialogue.clear();
+        retries.clear();
         const outcome = taskQueue.stop();
         result = { kind: 'command', ...outcome, reply: outcome.message, results: [] };
       } else if (call.name === 'command_center_status') {
@@ -430,6 +435,10 @@ function createLiveControls({
           results: [],
         };
       else {
+        if (require('./voice.js').backgroundFragment(utterance, job.previousTurn)) {
+          trace?.finish('ignored', { kind: 'background' });
+          return { kind: 'ignored', reply: '', results: [] };
+        }
         const resolved = dialogue.resolve(utterance, {
           turnId: job.turn,
           previousTurn: job.previousTurn,
@@ -442,12 +451,38 @@ function createLiveControls({
           });
         }
         utterance = resolved.text;
+        if (resolved.reply) {
+          trace?.finish('completed', { kind: 'clarify' });
+          return { kind: 'clarify', reply: resolved.reply, results: [] };
+        }
+        if (!resolved.clarification && require('./request-dialogue.cjs').accepts(utterance)) {
+          trace?.finish('completed', { kind: 'clarify' });
+          return {
+            kind: 'clarify',
+            reply: 'Which action should I take? Please name it so I can be sure.',
+            results: [],
+          };
+        }
         trace?.event('device_request', { request: utterance });
         let cmd;
         const social = socialReply(utterance, getPersonality().everydayName);
         result = social
           ? { kind: 'answer', reply: social, results: [] }
           : knowledge.answer(utterance);
+        const retry = !result && retries.resolve(utterance);
+        if (retry?.musicText) utterance = retry.musicText;
+        if (retry?.reply) result = { kind: 'clarify', reply: retry.reply, results: [] };
+        if (retry?.plan) {
+          const plan = retry.plan;
+          const outcome = await execute(plan, signal, meta);
+          result = {
+            kind: 'command',
+            plan,
+            ...outcome,
+            reply: commandReply(outcome, getPersonality()),
+          };
+        }
+
         if (!result && mixedParts(utterance)) {
           job.minimumTimeout = 240000;
           job.setDeadline(job.minimumTimeout);
@@ -513,6 +548,8 @@ function createLiveControls({
           result = { kind: 'command', ...outcome, reply: outcome.message, results: [] };
         } else if (!result && cmd) {
           const plan = localPlan(cmd);
+          job.plan = plan;
+          job.setDeadline(planTimeout(plan, timeoutMs));
           trace?.event('validated_plan', { plan });
           const outcome = await execute(plan, signal, meta);
           result = {
@@ -538,6 +575,7 @@ function createLiveControls({
           trace?.event('delegated_result', { childRequestId: result.requestId, kind: result.kind });
         }
         signal.throwIfAborted();
+        retries.record(result, job.plan, job.turn, utterance);
         dialogue.note(utterance, result, job.turn);
         dialogue.finish(job.turn, result);
         if (result.kind === 'command') {
@@ -593,6 +631,8 @@ function createLiveControls({
               ? 'Stopped before this step could be confirmed; it may have taken effect.'
               : e.message,
           });
+      if (signal.reason?.name === 'TimeoutError')
+        retries.record({ kind: 'command', results: rows }, job.plan, job.turn);
       const message = stopped
         ? signal.reason?.message || 'Live request stopped. Commands already sent remain in effect.'
         : e.message;

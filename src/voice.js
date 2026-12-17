@@ -5,6 +5,23 @@ function launchReference(text) {
     );
   return m ? m[1].trim() : null;
 }
+function backgroundFragment(text, previous) {
+  const s = String(text)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  if (!s || /\bstella\b/.test(s) || previous?.assistant?.trim().endsWith('?')) return false;
+  if (
+    /^(?:and then|oh (?:god|man)|we re|i was|he was|she was|they were|you know)\b/.test(s) &&
+    /\b(?:the|a|an|to|and|but|like|getting|going|just|was|were|so)$/.test(s) &&
+    !/\b(?:tv|xbox|music|play|open|turn|volume|stop|pause|shuffle|hdmi)\b/.test(s)
+  )
+    return true;
+  return /^(?:uh+|um+|and then|i was just|and i was like|you know what i|we re getting (?:a|the))$/.test(
+    s,
+  );
+}
+if (typeof window !== 'undefined') window.stellaBackgroundFragment = backgroundFragment;
 function isStopCommand(text) {
   const s = String(text)
     .toLowerCase()
@@ -130,6 +147,20 @@ function parseVoice(text, defaultTv) {
     .replace(/^(?:can|could|would) you(?: please)?\s+/, '')
     .replace(/^please\s+/, '')
     .replace(/^(?:i (?:want|need|would like) you to|let s)\s+/, '');
+  s = s
+    .replace(
+      /^(?:open(?: up)?|launch|pull up|bring up|put up|throw|put|start|play) (?:the )?(?:you ?tube)(?: app)?(?: on)?(?= (?:the )?(?:bottom|lower|upper|top|both|all)(?: tvs?| screens?)?$|$)/,
+      'open youtube on',
+    )
+    .replace(/^open youtube on$/, 'open youtube');
+  s = s.replace(
+    /^open up (?=(?:the )?(?:netflix|prime video|amazon prime video|hulu|peacock|disney plus|paramount plus|xbox)\b)/,
+    'open ',
+  );
+  s = s.replace(
+    /^(play|open) (?:a |any )?(?:random )?saved (?:video|videos)(?= on |$)/,
+    'play a random video from the saved bin',
+  );
   // A single action on two coordinated TV names is one both-TV target.
   s = s
     .replace(
@@ -450,7 +481,14 @@ function parseVoice(text, defaultTv) {
   return { tv, action: matches[0][0] };
 }
 if (typeof module !== 'undefined')
-  module.exports = { parseVoice, isStopCommand, launchReference, volumeNumber, parseYouTubeSearch };
+  module.exports = {
+    backgroundFragment,
+    parseVoice,
+    isStopCommand,
+    launchReference,
+    volumeNumber,
+    parseYouTubeSearch,
+  };
 if (typeof window !== 'undefined') window.isStopCommand = isStopCommand;
 if (typeof document !== 'undefined') {
   const dashboardId = crypto.randomUUID

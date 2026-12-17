@@ -81,6 +81,7 @@ function createYouTubeAdRemote({
       skipEnabled: false,
       adState: 'unknown',
       lastEvent: 0,
+      playbackAt: 0,
       heartbeatAt: 0,
       revision: 0,
     });
@@ -170,6 +171,7 @@ function createYouTubeAdRemote({
               handler(tv, event);
             } else if (event.kind === 'playback') {
               states[tv].playback = event.state;
+              states[tv].playbackAt = now();
               handler(tv, event);
             } else if (event.kind === 'reply') {
               const request = client.pending.get(event.id);

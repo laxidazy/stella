@@ -115,6 +115,7 @@ function createStella({
       s.history = [];
       s.context.clear();
       s.dialogue.clear();
+      s.retries.clear();
       s.turn = 0;
       s.nextSuggestionTurn = 0;
       if (id !== exceptId)
@@ -147,6 +148,7 @@ function createStella({
           now,
         }),
         dialogue: createRequestDialogue({ now }),
+        retries: require('./session-retry.cjs').createRetries(now),
         gameResolver: createGameResolver?.(),
         at: now(),
         history: [],
@@ -174,6 +176,7 @@ function createStella({
     const s = sessions.get(id);
     if (s) {
       s.dialogue.clear();
+      s.retries.clear();
       [...s.controllers].forEach((c) =>
         c.abort(
           new DOMException(
@@ -235,6 +238,11 @@ function createStella({
     const schoolDays = school.requestDays(text);
     if (schoolDays !== null) {
       checkId(sessionId);
+      const prior = sessions.get(sessionId);
+      if (prior) {
+        prior.dialogue.clear();
+        prior.dialogueTurn = (prior.dialogueTurn || 0) + 1;
+      }
       externalSignal?.throwIfAborted();
       const result = school.read({ days: schoolDays, now: now() });
       onText?.(result.reply);
@@ -244,9 +252,20 @@ function createStella({
     const s = session(sessionId);
     if (activeCount >= 20)
       throw Error('Stella has too many active requests. Wait briefly or say stop.');
+    const dialogueTurn = (s.dialogueTurn = (s.dialogueTurn || 0) + 1);
     const originalText = text,
-      resolved = s.dialogue.resolve(text);
+      resolved = s.dialogue.resolve(text, { turnId: dialogueTurn });
     text = resolved.text;
+    if (resolved.reply) {
+      onText?.(resolved.reply);
+      return { kind: 'clarify', reply: resolved.reply, results: [] };
+    }
+    const retry = s.retries.resolve(text);
+    if (retry?.musicText) text = retry.musicText;
+    if (retry?.reply) {
+      onText?.(retry.reply);
+      return { kind: 'clarify', reply: retry.reply, results: [] };
+    }
     const executeDevice = execute;
     execute = (plan, ...args) =>
       executeDevice(require('./plan-scheduler.cjs').withExecutionOrder(plan, text), ...args);
@@ -350,14 +369,14 @@ function createStella({
         !followupError &&
         (resolved.clarification ||
           followup?.action === 'youtubeSearch' ||
-          /\bcommand center\b/i.test(text) ||
+          /\b(?:command center|you ?tube|saved video)\b/i.test(text) ||
           parseYouTubeSearch(text, defaultTv))
       )
         try {
           const cmd = followup?.action === 'youtubeSearch' ? followup : parseVoice(text, defaultTv);
           if (
             resolved.clarification ||
-            ['powerOn', 'powerDown', 'youtubeSearch'].includes(cmd.action)
+            ['powerOn', 'powerDown', 'youtubeSearch', 'youtube', 'savedRandom'].includes(cmd.action)
           )
             directCommand = cmd;
         } catch {}
@@ -382,7 +401,17 @@ function createStella({
           operation: memoryAction.operation,
           memoryId: memoryAction.id,
         });
-      if (local)
+      if (retry?.plan) {
+        const plan = retry.plan,
+          outcome = await execute(plan, signal, { requestId: trace?.id });
+        result = {
+          kind: 'command',
+          plan,
+          ...outcome,
+          reply: commandReply(outcome, personality),
+          sources: [],
+        };
+      } else if (local)
         result = {
           kind: memoryAction?.operation === 'clarify' ? 'clarify' : 'answer',
           reply: local,
@@ -489,7 +518,17 @@ function createStella({
           kind: route.kind,
           ...(route.kind === 'command' ? { request: text, interpretedRequest: route.request } : {}),
         });
-        if (route.kind === 'music') {
+        if (
+          ['music', 'command'].includes(route.kind) &&
+          !resolved.clarification &&
+          require('./request-dialogue.cjs').accepts(originalText)
+        ) {
+          result = {
+            kind: 'clarify',
+            reply: 'Which action should I take? Please name it so I can be sure.',
+            results: [],
+          };
+        } else if (route.kind === 'music') {
           trace?.event('heard', { request: text });
           result = (await music?.request(text, { signal, scope: sessionId, allowBare: true })) || {
             kind: 'clarify',
@@ -622,8 +661,11 @@ function createStella({
         } else result = { kind: route.kind, reply: route.reply, sources: [], results: [] };
       }
       signal.throwIfAborted();
-      s.dialogue.note(text, result);
-      s.dialogue.finish(0, result);
+      s.retries.record(result, result.plan, dialogueTurn, text);
+      if (dialogueTurn === s.dialogueTurn) {
+        s.dialogue.note(text, result, dialogueTurn);
+        s.dialogue.finish(dialogueTurn, result);
+      }
       if (result.kind === 'command') {
         s.context.remember({}, result);
         result.followupTarget = s.context.current();

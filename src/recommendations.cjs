@@ -134,6 +134,7 @@ function createRecommendations(run, tvs, options = {}) {
     profiles,
     readScreen: screen,
     wait,
+    remoteStatus: options.remoteStatus,
     onEvent: options.onEvent,
   });
   async function home(tv) {
@@ -271,7 +272,13 @@ function createRecommendations(run, tvs, options = {}) {
     if (busy.has(tv)) throw Error('A YouTube request is already running.');
     busy.add(tv);
     try {
-      const ready = await session.prepare(tv);
+      const ready = await session.prepare(tv, { appOnly: true });
+      if (ready.foregroundOnly)
+        return {
+          message: 'YouTube is open. Profile and playback are unverified.',
+          startupSettled: false,
+          foregroundOnly: true,
+        };
       return {
         message: ready.selectedProfile
           ? 'Opened YouTube with the configured profile'

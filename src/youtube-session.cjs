@@ -42,6 +42,7 @@ function createYouTubeSession({
   launcher,
   profiles,
   readScreen,
+  remoteStatus = () => null,
   wait = waitDefault,
   now = Date.now,
   onEvent = () => {},
@@ -56,48 +57,139 @@ function createYouTubeSession({
   }
   const playback = async (tv) =>
     mediaStatus(await run(['-s', tvs[tv], 'shell', 'dumpsys', 'media_session']), PKG);
-  async function ready(tv) {
-    const deadline = now() + 40000;
+  // A remote heartbeat alone cannot establish that a profile or video is ready.
+  function remotePlaying(tv) {
+    const r = remoteStatus(tv);
+    return r?.connected && now() - r.playbackAt < 6000 && /^(playing|paused)$/i.test(r.playback);
+  }
+  // Read only YouTube menu labels. Never retain the UI dump or infer a profile focus.
+  async function menu(tv) {
+    let xml;
+    try {
+      xml = await run(['-s', tvs[tv], 'shell', 'uiautomator', 'dump', '/dev/tty'], 4500);
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      return null;
+    }
+    const lines = [];
+    for (const node of String(xml).match(/<node\b[^>]*>/g) || []) {
+      if (!node.includes('package="' + PKG + '"')) continue;
+      for (const [, text] of node.matchAll(/(?:content-desc|text)="([^"]{1,80})"/g)) {
+        if (
+          /^(home|search|recommended|subscriptions|shorts|library|sign in to youtube|scan|sign in|use your phone|add account|watch as guest|who.s watching\?)$/i.test(
+            text,
+          )
+        )
+          lines.push({ text, words: [] });
+      }
+    }
+    const screen = { lines, remoteNavigation: true };
+    requireSession(screen);
+    if (lines.some((l) => /^(add account|watch as guest|who.s watching)/i.test(l.text)))
+      return null;
+    if (!isHome(screen)) return null;
+    await focus(tv);
+    emit(tv, 'menu_ready', 'YouTube Home identified from accessible menu labels.');
+    return screen;
+  }
+  async function inspect(tv) {
+    try {
+      const screen = await readScreen(tv);
+      if (screen.blank) {
+        emit(
+          tv,
+          'screen_blank',
+          'Blank frame. Checking the foreground and playback independently.',
+        );
+        return menu(tv);
+      }
+      requireSession(screen);
+      return screen;
+    } catch (e) {
+      if (e.code !== 'TV_SCREEN_CAPTURE_FAILED' && !/Could not read the TV screen/.test(e.message))
+        throw e;
+      emit(tv, 'screen_unavailable', 'Screen capture unavailable. Checking app and media state.');
+      return menu(tv);
+    }
+  }
+  async function ready(tv, { appOnly = false } = {}) {
+    const deadline = now() + 95000;
     let stable = 0,
       lastKind = '',
-      selected = false;
-    for (let attempt = 0; attempt < 8 && now() < deadline; attempt++) {
+      selected = false,
+      misses = 0,
+      restarted = false;
+    for (let attempt = 0; attempt < 32 && now() < deadline; attempt++) {
       await focus(tv);
-      const screen = await readScreen(tv);
-      requireSession(screen);
-      if (inspectPicker(screen)) {
-        await profiles.ensure(tv, readScreen, screen);
-        selected = true;
-        stable = 0;
-        lastKind = '';
-        emit(tv, 'profile_selected', 'Selected the configured profile.');
-        continue;
-      }
-      let kind = isHome(screen)
-        ? 'home'
-        : isSearchEditor(screen) || isSearchResults(screen)
-          ? 'search'
-          : '';
+      const state = await playback(tv);
+      const media = ['playing', 'paused'].includes(state.playback) && hasTitle(state);
+      let kind = media ? 'player:' + state.title : '';
+      if (!kind && remotePlaying(tv) && !selected) kind = 'remote';
       if (!kind) {
-        const state = await playback(tv);
-        if (['playing', 'paused'].includes(state.playback) && hasTitle(state))
-          kind = 'player:' + state.title;
+        const screen = misses >= 2 && attempt % 5 !== 0 ? null : await inspect(tv);
+        if (screen && inspectPicker(screen)) {
+          await profiles.ensure(tv, readScreen, screen);
+          selected = true;
+          stable = 0;
+          lastKind = '';
+          misses = 0;
+          emit(tv, 'profile_selected', 'Selected the verified saved profile.');
+          continue;
+        }
+        kind = isHome(screen)
+          ? 'home'
+          : screen && (isSearchEditor(screen) || isSearchResults(screen))
+            ? 'search'
+            : '';
+        if (!screen) {
+          misses++;
+          if (appOnly && misses >= 2) {
+            await focus(tv);
+            emit(tv, 'foreground_only', 'YouTube is open. The profile could not be verified.');
+            return { selectedProfile: selected, foregroundOnly: true };
+          }
+        } else misses = 0;
       }
       stable = kind && kind === lastKind ? stable + 1 : kind ? 1 : 0;
       lastKind = kind;
       if (stable >= 2) {
-        emit(tv, 'session_ready', 'YouTube profile/startup settled before playback.');
+        emit(tv, 'session_ready', 'YouTube startup confirmed by ' + kind.split(':')[0] + '.');
         return { selectedProfile: selected };
       }
-      await wait(700);
+      if (!kind && attempt >= 2 && !restarted && attempt % 3 === 2) {
+        const dump = await run(['-s', tvs[tv], 'shell', 'dumpsys', 'activity', 'processes']);
+        // Only a current process-level ANR is evidence of a hang. Never restart on a blank image.
+        const hung = dump
+          .split(/(?=\*APP\* UID)/)
+          .some(
+            (b) =>
+              /^\*APP\* UID[^\n]*:com\.amazon\.firetv\.youtube\//.test(b) &&
+              /\bnotResponding=true\b/.test(b),
+          );
+        if (
+          hung &&
+          !remotePlaying(tv) &&
+          state.playback !== 'playing' &&
+          state.playback !== 'paused'
+        ) {
+          await focus(tv);
+          restarted = true;
+          emit(tv, 'anr_restart', 'Android reports YouTube is not responding. Reopening once.');
+          await run(['-s', tvs[tv], 'shell', 'am', 'force-stop', PKG]);
+          await launcher.open(tv);
+          misses = 0;
+          continue;
+        }
+      }
+      await wait(kind ? 650 : 1500);
     }
     throw Error(
-      'YouTube is still restoring its profile or loading. No video link was sent. Wait for YouTube Home, then ask again.',
+      'YouTube is open but startup or profile selection could not be verified. Check the TV for a profile or sign-in prompt. No video link was sent.',
     );
   }
-  async function prepare(tv) {
+  async function prepare(tv, options) {
     await launcher.open(tv);
-    return ready(tv);
+    return ready(tv, options);
   }
   async function play(tv, id, expected = {}) {
     if (!/^[A-Za-z0-9_-]{11}$/.test(id || '')) throw Error('Paste a YouTube video link');
@@ -127,11 +219,15 @@ function createYouTubeSession({
       emit(tv, 'video_sent', 'Sent the requested video after YouTube startup settled.');
     };
     await send();
-    for (let attempt = 0; attempt < 8 && now() < deadline; attempt++) {
-      await wait(700);
+    for (let attempt = 0; attempt < 20 && now() < deadline; attempt++) {
+      await wait(900);
       await focus(tv);
-      const screen = await readScreen(tv);
-      requireSession(screen);
+      const state = await playback(tv),
+        matches = expected.title ? matchesVideo(state.title, expected) : hasTitle(state);
+      const screen =
+        (state.playback === 'playing' && matches) || (attempt % 4 !== 0 && remotePlaying(tv))
+          ? null
+          : await inspect(tv);
       if (inspectPicker(screen)) {
         if (resumed)
           throw Error(
@@ -149,8 +245,6 @@ function createYouTubeSession({
         attempt = -1;
         continue;
       }
-      const state = await playback(tv),
-        matches = expected.title ? matchesVideo(state.title, expected) : hasTitle(state);
       stable = !isHome(screen) && state.playback === 'playing' && matches ? stable + 1 : 0;
       if (stable >= 2 && now() - sentAt >= 8000) {
         emit(

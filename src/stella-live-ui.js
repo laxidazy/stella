@@ -97,6 +97,16 @@
       if (!r.ok) throw Error(d.error || 'Trial setup failed.');
       return d;
     }
+    const clock = (at) =>
+      new Date(at || Date.now()).toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    const tidy = (text) =>
+      String(text || '')
+        .replace(/([.!?])(?=[A-Z][a-z]|\bI['’])/g, '$1 ')
+        .trim();
     const live = window.createStellaLive({
       onPending: (count) => {
         localPending = count;
@@ -132,8 +142,16 @@
           window.CC?.render(data, {}, '/api/stella/live/tools', { silent: true });
           window.dispatchEvent(new Event('cc:refresh'));
         }
-        const p = el('p', data.reply || data.error || 'Request finished.', 'settings-hint');
+        const p = el(
+          'p',
+          clock() +
+            ' · ' +
+            (data.kind === 'command' ? 'Result · ' : '') +
+            tidy(data.reply || data.error || 'Request finished.'),
+          'settings-hint',
+        );
         log.append(p);
+        log.scrollTop = log.scrollHeight;
         if (data.kind === 'information' && data.sources?.length) {
           const links = el('p', undefined, 'settings-hint');
           links.append(document.createTextNode('Sources: '));
@@ -168,7 +186,7 @@
           if (!rows[role]) {
             const article = el('article', undefined, 'stella-message stella-' + role.toLowerCase()),
               p = el('p');
-            article.append(el('strong', role), p);
+            article.append(el('strong', role + ' · ' + clock()), p);
             log.append(article);
             while (log.children.length > 500) log.firstElementChild.remove();
             rows[role] = p;
@@ -176,7 +194,10 @@
           rows[role].textContent += text;
           log.scrollTop = log.scrollHeight;
         }
-        if (final) delete rows[role];
+        if (final) {
+          if (rows[role]) rows[role].textContent = tidy(rows[role].textContent);
+          delete rows[role];
+        }
       },
       onMetrics: (m) => {
         latestResponse = m.lastResponseMs ?? latestResponse ?? m.firstAudioMs;
@@ -258,6 +279,7 @@
           'Active Live tasks' + (queuePending ? ' - ' + queuePending + ' running' : '');
         taskList.replaceChildren();
         if (!data.tasks.length) taskList.append(el('p', 'No active tasks.'));
+        for (const item of data.tasks) if (live.progress?.(item)) break;
         for (const item of data.tasks)
           taskList.append(
             el(
@@ -492,11 +514,18 @@
           detail.ontoggle = () => {
             if (!detail.open || body.childNodes.length) return;
             for (const turn of session.turns) {
-              if (turn.user) body.append(el('strong', 'You'), el('p', turn.user));
+              if (turn.user)
+                body.append(el('strong', 'You · ' + clock(turn.at)), el('p', turn.user));
               if (turn.assistant)
+                for (const part of turn.assistant.split(/\n+/).filter(Boolean))
+                  body.append(
+                    el('strong', 'Stella' + (turn.interrupted ? ' (interrupted)' : '')),
+                    el('p', tidy(part)),
+                  );
+              if (turn.completion)
                 body.append(
-                  el('strong', 'Stella' + (turn.interrupted ? ' (interrupted)' : '')),
-                  el('p', turn.assistant),
+                  el('strong', 'Result · ' + clock(turn.completion.at)),
+                  el('p', turn.completion.text),
                 );
             }
           };

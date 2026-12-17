@@ -168,7 +168,9 @@
         !s?.ready ||
         !s.controlsEnabled ||
         !s.socket ||
-        task?.elapsedMs < 20000 ||
+        !task?.id ||
+        task.elapsedMs < 45000 ||
+        s.responseActive ||
         s.userSpeaking ||
         s.nodes.size ||
         s.notices.length
@@ -183,7 +185,7 @@
       if (s.lastVoiceAt && now() - s.lastVoiceAt < 3000) return false;
       s.progressNotices ||= new Map();
       const previous = s.progressNotices.get(task.id);
-      if (previous !== undefined && now() - previous < 45000) return false;
+      if (previous !== undefined) return false;
       s.progressNotices.set(task.id, now());
       permitReply(s);
       s.socket.send(
@@ -205,7 +207,10 @@
       return true;
     }
     function flushNotices(s) {
-      if (current !== s || s.userSpeaking || s.nodes.size || !s.notices.length) return;
+      if (current !== s || s.userSpeaking || s.responseActive || s.nodes.size || !s.notices.length)
+        return;
+      s.awaitingResult = true;
+      s.ignoreInput = false;
       const data = s.notices.splice(0, 3);
       s.lastActivity = now();
       permitReply(s);
@@ -246,6 +251,10 @@
       if (s && current === s) resultNotice(s, { utterance: 'Explicit stop request' }, result);
       return result;
     }
+    const fragment = (text, previous) =>
+      (typeof module !== 'undefined'
+        ? require('./voice.js').backgroundFragment
+        : root.stellaBackgroundFragment)?.(text, previous);
     function explicitStop(s) {
       const match =
         typeof module !== 'undefined' ? require('./voice.js').isStopCommand : root.isStopCommand;
@@ -307,6 +316,9 @@
       s.turn++;
       s.userText = '';
       s.assistantText = '';
+      s.awaitingResult = false;
+      s.ignoreInput = false;
+      s.replyBreak = false;
       s.turnCompletedAt = null;
       s.inputFinished = false;
       s.awaitingUser = false;
@@ -398,11 +410,19 @@
           existing.calls.push(call);
           s.tools.set(call.id, existing);
           if (existing.done && existing.result) {
-            permitReply(s);
             s.socket.send(
               JSON.stringify({
                 toolResponse: {
-                  functionResponses: [{ id: call.id, name: call.name, response: existing.result }],
+                  functionResponses: [
+                    {
+                      id: call.id,
+                      name: call.name,
+                      response: {
+                        duplicate: true,
+                        instruction: 'Result already delivered. Stay silent.',
+                      },
+                    },
+                  ],
                 },
               }),
             );
@@ -437,6 +457,22 @@
           if (current !== s || job.abort.signal.aborted || turn !== (s.turn || 1)) return;
           job.utterance = s.userText || '';
           job.previousTurn = s.previousTurn;
+          if (s.ignoreInput || fragment(job.utterance, s.previousTurn)) {
+            job.done = true;
+            job.result = { kind: 'ignored', reply: '', results: [] };
+            s.socket.send(
+              JSON.stringify({
+                toolResponse: {
+                  functionResponses: job.calls.map((c) => ({
+                    id: c.id,
+                    name: c.name,
+                    response: { ignored: true, instruction: 'Background speech. Stay silent.' },
+                  })),
+                },
+              }),
+            );
+            return;
+          }
           job.model = getControlContext()?.model;
           if (job.device) {
             job.acknowledging = s.requireAcknowledgement;
@@ -488,6 +524,8 @@
           }
           if (!job.device && (s.canceled.has(call.id) || turn !== (s.turn || 1))) return;
           s.lastActivity = now();
+          s.awaitingResult = true;
+          s.ignoreInput = false;
           onControl(result);
           const responses = job.calls
             .filter((c) => !s.canceled.has(c.id))
@@ -839,6 +877,7 @@
                 }
                 if (content.inputTranscription?.finished) {
                   s.inputFinished = true;
+                  s.ignoreInput = !!fragment(s.userText, s.previousTurn);
                   const normal = (x) =>
                       String(x || '')
                         .toLowerCase()
@@ -848,19 +887,29 @@
                     spoken = normal(s.recentAssistant);
                   if (
                     s.microphone &&
-                    heard.length >= 24 &&
-                    heard.split(' ').length >= 5 &&
+                    heard.length >= 16 &&
+                    heard.split(' ').length >= 4 &&
                     spoken.includes(heard) &&
                     now() -
                       Math.max(s.lastAudioOutputAt || -Infinity, s.playbackEndedAt || -Infinity) <
                       2500
                   ) {
-                    end(
-                      'Stella paused because her speaker audio may be feeding back into the microphone. Accepted tasks continue.',
-                    );
-                    return;
+                    s.ignoreInput = true;
+                    stopPlayback(s);
                   }
-                  explicitStop(s);
+                  if (!s.ignoreInput) explicitStop(s);
+                }
+                if (s.ignoreInput && !s.notices.length && !s.awaitingResult) {
+                  if (content.turnComplete) {
+                    s.awaitingUser = true;
+                    s.userSpeaking = false;
+                    s.responseActive = false;
+                    s.turnComplete = true;
+                    s.ignoreInput = false;
+                    s.replyCredit = 0;
+                    flushNotices(s);
+                  }
+                  return;
                 }
                 const hasOutput =
                   !!content.outputTranscription?.text ||
@@ -877,6 +926,11 @@
                 }
                 if (content.modelTurn) s.userSpeaking = false;
                 if (content.outputTranscription?.text) {
+                  if (s.replyBreak && s.assistantText.trim()) {
+                    s.assistantText += '\n';
+                    onTranscript({ role: 'Stella', text: '', final: true });
+                  }
+                  s.replyBreak = false;
                   s.assistantText += content.outputTranscription.text;
                   s.recentAssistant = s.assistantText.slice(-4000);
                   onTranscript({
@@ -887,9 +941,12 @@
                 }
                 for (const part of content.modelTurn?.parts || [])
                   if (part.inlineData) play(s, part.inlineData);
+                if (content.outputTranscription?.finished) s.replyBreak = true;
                 if (content.inputTranscription?.text || content.outputTranscription?.text)
                   checkpoint(s);
                 if (content.turnComplete) {
+                  s.awaitingResult = false;
+                  s.replyBreak = true;
                   s.responseActive = false;
                   s.turnCompletedAt = Date.now();
                   saveTurn(s);

@@ -69,13 +69,18 @@ function createLiveMemory({
     for (const s of sessions) s.turns = s.turns.slice(-LIMITS.turnsPerSession);
     let count = sessions.reduce((n, s) => n + s.turns.length, 0),
       characters = sessions.reduce(
-        (n, s) => n + s.turns.reduce((t, x) => t + x.user.length + x.assistant.length, 0),
+        (n, s) =>
+          n +
+          s.turns.reduce(
+            (t, x) => t + x.user.length + x.assistant.length + (x.completion?.text.length || 0),
+            0,
+          ),
         0,
       );
     while (sessions.length && (count > LIMITS.totalTurns || characters > LIMITS.totalCharacters)) {
       const t = sessions[0].turns.shift();
       count--;
-      characters -= t.user.length + t.assistant.length;
+      characters -= t.user.length + t.assistant.length + (t.completion?.text.length || 0);
       if (!sessions[0].turns.length) sessions.shift();
     }
   }
@@ -141,6 +146,7 @@ function createLiveMemory({
       sequence: turn.sequence,
       user: turn.user.trim(),
       assistant: turn.assistant.trim(),
+      ...(old?.completion ? { completion: old.completion } : {}),
       interrupted: turn.interrupted,
       assistantOnly: !turn.user.trim(),
       at: old?.at || now(),
@@ -151,6 +157,47 @@ function createLiveMemory({
     session.updatedAt = now();
     persist();
     return { saved: true };
+  }
+  function complete(id, input, result, expectedEpoch) {
+    if (
+      !enabled ||
+      expectedEpoch !== epoch ||
+      result?.kind !== 'command' ||
+      !input.utterance?.trim() ||
+      !Number.isInteger(input.turnId)
+    )
+      return;
+    const text = String(result.reply || result.error || 'No confirmation was received.')
+      .trim()
+      .slice(0, 800);
+    if (sensitive(input.utterance + ' ' + text)) return;
+    let row = sessions.find((s) => s.id === id)?.turns.find((t) => t.turnId === input.turnId);
+    if (row?.completion) return;
+    if (!row) {
+      const saved = capture(
+        id,
+        {
+          turnId: input.turnId,
+          sequence: 1,
+          user: input.utterance,
+          assistant: '',
+          interrupted: false,
+        },
+        expectedEpoch,
+      );
+      if (!saved.saved) return;
+      row = sessions.find((s) => s.id === id)?.turns.find((t) => t.turnId === input.turnId);
+      if (row) row.sequence = 0; // A delayed first transcript can still fill in the spoken reply.
+    }
+    if (!row) return;
+    row.completion = {
+      text,
+      at: now(),
+      state:
+        result.execution?.state ||
+        (result.canceled ? 'canceled' : result.error ? 'failed' : 'unverified'),
+    };
+    persist();
   }
   function recall(query = '') {
     if (typeof query !== 'string' || query.length > 1500) throw Error('Use a short memory search.');
@@ -305,6 +352,7 @@ function createLiveMemory({
     list,
     recall,
     capture,
+    complete,
     remove,
     forget,
     update,
